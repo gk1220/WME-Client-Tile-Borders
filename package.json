@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "name": "wme-sdk-example",
+  "version": "2.0.0",
+  "name": "wme-client-tile-borders",
   "devDependencies": {
     "@rollup/plugin-typescript": "^12.1.0",
     "tslib": "^2.7.0",
@@ -8,11 +8,12 @@
     "wme-sdk-typings": "https://web-assets.waze.com/wme_sdk_docs/production/latest/wme-sdk-typings.tgz"
   },
   "scripts": {
-    "compile": "rollup -c",
+    "compile": "npx rollup -c",
     "watch": "rollup -c --watch",
-    "concat": "cross-env concat -o releases\\release-%npm_package_version%.user.js header.js .out/main.user.js",
-    "build": "npm run compile && npm run concat",
-    "release": "cross-env replace-in-files --regex='\\d+\\.\\d+\\.\\d+' --replacement=%npm_package_version% header.js && npm run build"
+    "concat": "concat -o releases/release-$npm_package_version.user.js header.js .out/main.user.js",
+    "copy-root": "concat -o \"WME Client Tile Borders.user.js\" header.js .out/main.user.js",
+    "build": "npm run compile && npm run concat && npm run copy-root",
+    "release": "replace-in-files --regex='\\d+\\.\\d+\\.\\d+' --replacement=$npm_package_version header.js && npm run build"
   },
   "dependencies": {
     "@types/tampermonkey": "^5.0.3",

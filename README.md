@@ -1,144 +1,138 @@
-# WME SDK TypeScript Example
+# WME Client Tile Borders
 
-This project helps you **bootstrap a TypeScript-based WME script** using the WME SDK.
+Displays the borders of the tiles that are built during the nightly cycle. Tiles are built for multiple client zoom levels; the borders displayed represent only the most zoomed-in level.
 
-It provides a clean project setup with build scripts, type checking, and release automation — so you can focus on writing your script!
-
----
-
-## Setup options
-
-You can use this project in two ways:
-
-- 🟡 **Option 1: using DevContainers (recommended)** — no need to install anything globally
-- 🟡 **Option 2: manual local setup** — install Node.js and Rollup yourself
-
-**Important:** You **MUST** enable "Allow access to file URLs" for Tampermonkey, as explained [here](https://www.tampermonkey.net/faq.php?locale=en#Q204). Without this, Tampermonkey cannot load your local files during development.
+The borders are turned on and off via the **Layer Switcher** in WME.
 
 ---
 
-## Option 1: Using DevContainers (recommended)
+## For Users
 
-If you are using [Visual Studio Code](https://code.visualstudio.com/) and the [DevContainers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers):
+### What does this script do?
 
-1. Open this folder in VS Code
-2. When prompted, **reopen in Dev Container** (or run: `Dev Containers: Reopen in Container`)
-3. The container will automatically install all dependencies (`npm install`)
-4. You can now run:
+Most editors will not have a need to see where the tile borders are on a regular basis, outside of curiosity. There are some scenarios where this is useful, however:
+
+- Determining which trigger objects are on the same tile as an area place polygon that can be used to force a tile update.
+- Explaining partial or odd area place polygons in the client.
+- Helping to diagnose very rare issues when objects cross tile borders.
+
+### Installation
+
+Install via [Greasy Fork](https://greasyfork.org/en/users/32336-joyriding) using [Tampermonkey](https://www.tampermonkey.net/).
+
+### Usage
+
+1. Open the **Waze Map Editor**.
+2. Open the **Layer Switcher** (layers icon, top right of the map).
+3. Toggle **"Client Tile Borders"** to show or hide the grid.
+
+The grid redraws automatically whenever you pan or zoom the map. Your on/off preference is saved between sessions.
+
+### Disclaimer
+
+While the displayed borders are reasonably accurate based on existing knowledge of how WME map tiles work, this has not been officially confirmed by Waze.
+
+---
+
+## For Developers
+
+---
+
+### Project structure
+
+```
+wme-client-tile-borders/
+├── main.user.ts        # Script source (TypeScript) – edit this
+├── header.js           # Tampermonkey metadata block for releases
+├── header-dev.js       # Tampermonkey metadata block for local development
+├── rollup.config.mjs   # Bundler configuration
+├── tsconfig.json       # TypeScript compiler configuration
+├── package.json        # npm scripts and dependencies
+├── .out/               # Generated output – do NOT edit manually
+└── releases/           # Built release files
+```
+
+### Setup options
+
+Two options – choose one:
+
+- **Option A: Dev Container (recommended)** — no local tooling needed
+- **Option B: Local setup** — install Node.js yourself
+
+**Important:** You **must** enable "Allow access to file URLs" for the Tampermonkey extension.  
+See: https://www.tampermonkey.net/faq.php?locale=en#Q204
+
+---
+
+### Option A: Dev Container
+
+Requires [VS Code](https://code.visualstudio.com/) and the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
+
+1. Open this folder in VS Code.
+2. When prompted, **Reopen in Dev Container** (or via Command Palette: `Dev Containers: Reopen in Container`).
+3. Dependencies are installed automatically.
+4. Start the watch build:
 
 ```bash
 npm run watch
 ```
 
-No need to install Node.js, npm or Rollup globally — everything is handled inside the container.
-
 ---
 
-## Option 2: Manual local setup
+### Option B: Local setup
 
-If you prefer to run the project directly on your machine:
-
-### Required once
-
-* Install [npm](https://docs.npmjs.com/cli) and [Node.js](https://nodejs.org)
-* Allow local file access for the Tampermonkey extension, as explained [here](https://www.tampermonkey.net/faq.php?locale=en#Q204)
-* Install [Rollup](https://rollupjs.org) globally:
-
-```bash
-npm install --global rollup
-```
-
-(This tool bundles your script for use in Tampermonkey.)
-
-* (Optional) Install Git to manage file versions
-
----
-
-## Getting started
-
-1. Download this repository (as a zip) or clone it via git:
-
-```bash
-git clone https://github.com/bedo2991/wme-typescript.git
-```
-
-2. Initialize your own git repo if needed:
-
-```bash
-git init
-```
-
-3. Update the details in:
-
-* `header.js` and `header-dev.js` → update author, script name, etc.
-* `main.user.ts` → set your script ID and name
-
-4. Install dependencies:
+1. Install [Node.js and npm](https://nodejs.org).
+2. Install dependencies:
 
 ```bash
 npm install
 ```
 
----
-
-## Coding
-
-* Open the project in an IDE (e.g. [VS Code](https://code.visualstudio.com/))
-* You will get type checking and autocomplete thanks to the WME SDK typings.
-* The `.ts` file containing your script (`main.user.ts`) needs to be translated to javascript in order to be used by Tampermonkey.
-* ⚠️ **Warning**: the content of the .out folder is generated, you should never edit anything in here.
-* During development, run:
+3. Start the watch build:
 
 ```bash
 npm run watch
 ```
 
-This will continuously compile `.ts` to `.js`.
+---
 
-When ready to release:
+### Local development workflow
 
-```bash
-npm run release
-```
+1. Copy the contents of `header-dev.js` into Tampermonkey's editor and save.
+2. Run `npm run watch` — the script is recompiled automatically on every save.
+3. Reload the WME page in the browser to pick up changes.
+
+The `@require` line in `header-dev.js` points to `.out/main.user.js`. Adjust the path to match your local clone.
 
 ---
 
-## Prepare for a release
+### npm scripts
 
-1. Update the version number in `package.json`
+| Script | What it does |
+|---|---|
+| `npm run watch` | Continuously compile `main.user.ts` → `.out/main.user.js` |
+| `npm run compile` | Single compile run |
+| `npm run build` | Compile + concatenate header into `releases/` |
+| `npm run release` | Bump version in `header.js`, then build |
+
+---
+
+### Creating a release
+
+1. Update `"version"` in `package.json`.
 2. Run:
 
 ```bash
 npm run release
 ```
 
-A file will be created in the `releases/` folder with the version in its name.
+A ready-to-publish file is created in the `releases/` folder.
 
 ---
 
-## Scripts explained
+### Updating the WME SDK typings
 
-You can see all available scripts in `package.json`:
-
-* `compile`: compiles your script once — usually not needed manually
-* `watch`: continuously compiles when code changes — use this when developing
-* `concat`: combines your `header.js` with compiled `.out/main.user.js`
-* `build`: compile + concat
-* `release`: updates version in `header.js` and builds release file
-
----
-
-## Switching between production and beta typings
-
-1. Uninstall current typings:
-
-```bash
-npm uninstall wme-sdk-typings
-```
-
-2. Install desired version:
-
-**Production:**
+**Production (default):**
 
 ```bash
 npm install --save-dev https://web-assets.waze.com/wme_sdk_docs/production/latest/wme-sdk-typings.tgz
@@ -150,6 +144,5 @@ npm install --save-dev https://web-assets.waze.com/wme_sdk_docs/production/lates
 npm install --save-dev https://web-assets.waze.com/wme_sdk_docs/beta/latest/wme-sdk-typings.tgz
 ```
 
-Full WME SDK typings documentation [here](https://web-assets.waze.com/wme_sdk_docs/production/latest/index.html#md:typescript-type-definitions).
+Full SDK documentation: https://web-assets.waze.com/wme_sdk_docs/production/latest/index.html
 
----
